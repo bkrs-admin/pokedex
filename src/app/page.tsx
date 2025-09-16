@@ -11,7 +11,7 @@ export default function Home() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">포켓몬 데이터를 불러오는 중...</div>
+        <div className="text-lg">Loading Pokémon data...</div>
       </div>
     );
   }
@@ -19,14 +19,14 @@ export default function Home() {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg text-red-500">에러: {error.message}</div>
+        <div className="text-lg text-red-500">Error: {error.message}</div>
       </div>
     );
   }
 
   return (
     <div className="container mx-auto p-8">
-      <h1 className="text-3xl font-bold text-center mb-8">포켓몬 도감</h1>
+      <h1 className="text-3xl font-bold text-center mb-8">Pokémon Pokédex</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {pokemonData?.pokemon.map((pokemon) => (
@@ -64,7 +64,7 @@ export default function Home() {
       {pokemonData && (
         <div className="mt-8 text-center">
           <p className="text-gray-600 dark:text-gray-300">
-            총 {pokemonData.total}마리의 포켓몬 중 {pokemonData.pokemon.length}마리 표시
+            Showing {pokemonData.pokemon.length} of {pokemonData.total} Pokémon
           </p>
         </div>
       )}
