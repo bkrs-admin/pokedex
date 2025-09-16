@@ -3,6 +3,7 @@
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../components/providers";
+import { FavoriteButton } from "../../../components/favorite-button";
 
 interface PokemonDetailPageProps {
   params: Promise<{
@@ -181,9 +182,20 @@ export default function PokemonDetailPage({ params }: PokemonDetailPageProps) {
                 className="w-64 h-64 object-contain"
               />
             </div>
-            <h1 className="text-3xl font-bold capitalize text-gray-900 dark:text-white mb-2">
-              {pokemon.name}
-            </h1>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <h1 className="text-3xl font-bold capitalize text-gray-900 dark:text-white">
+                {pokemon.name}
+              </h1>
+              <FavoriteButton 
+                pokemon={{
+                  id: pokemon.id,
+                  name: pokemon.name,
+                  sprite: pokemon.sprite,
+                  types: pokemon.types,
+                }}
+                size="lg"
+              />
+            </div>
             <p className="text-gray-600 dark:text-gray-300 text-lg mb-4">
               #{pokemon.id.toString().padStart(3, '0')}
             </p>

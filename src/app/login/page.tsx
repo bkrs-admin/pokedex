@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "../../lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 export default function LoginPage() {
@@ -11,6 +11,8 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,8 +28,8 @@ export default function LoginPage() {
       if (result.error) {
         setError("Incorrect email or password. Please try again.");
       } else {
-        // Redirect to home page on successful login
-        router.push("/");
+        // Redirect to the original page or home page on successful login
+        router.push(redirectUrl);
       }
           } catch (err) {
         setError("Incorrect email or password. Please try again.");

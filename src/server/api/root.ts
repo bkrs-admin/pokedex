@@ -1,5 +1,6 @@
 import { createCallerFactory, createTRPCRouter } from "../../utils/trpc";
 import { pokemonRouter } from "./routers/pokemon";
+import { favoritesRouter } from "./routers/favorites";
 
 /**
  * This is the primary router for your server.
@@ -8,6 +9,7 @@ import { pokemonRouter } from "./routers/pokemon";
  */
 export const appRouter = createTRPCRouter({
   pokemon: pokemonRouter,
+  favorites: favoritesRouter,
 });
 
 // export type definition of API

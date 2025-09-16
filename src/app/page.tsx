@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../components/providers";
+import { FavoriteButton } from "../components/favorite-button";
 
 export default function Home() {
   const router = useRouter();
@@ -266,37 +267,45 @@ export default function Home() {
 
       {pokemonData && pokemonData.pokemon.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {pokemonData.pokemon.map((pokemon) => (
+                              {pokemonData.pokemon.map((pokemon) => (
             <div
               key={pokemon.id}
               onClick={() => router.push(`/pokemon/${pokemon.name}`)}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center cursor-pointer hover:shadow-lg hover:scale-105 transition-all duration-200"
+              className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center cursor-pointer hover:shadow-lg hover:scale-105 transition-all duration-200 relative"
             >
-            {pokemon.sprite && (
-              <img
-                src={pokemon.sprite}
-                alt={pokemon.name}
-                className="w-24 h-24 mx-auto mb-4"
-              />
-            )}
-            <h2 className="text-xl font-semibold mb-2 capitalize">
-              {pokemon.name}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 text-sm mb-2">
-              #{pokemon.id.toString().padStart(3, '0')}
-            </p>
-            <div className="flex flex-wrap justify-center gap-1">
-              {pokemon.types.map((type: string) => (
-                <span
-                  key={type}
-                  className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-full"
-                >
-                  {type}
-                </span>
-              ))}
+              {/* Favorite button */}
+              <div className="absolute top-3 right-3">
+                <FavoriteButton 
+                  pokemon={pokemon} 
+                  size="sm"
+                />
+              </div>
+              
+              {pokemon.sprite && (
+                <img
+                  src={pokemon.sprite}
+                  alt={pokemon.name}
+                  className="w-24 h-24 mx-auto mb-4"
+                />
+              )}
+              <h2 className="text-xl font-semibold mb-2 capitalize">
+                {pokemon.name}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300 text-sm mb-2">
+                #{pokemon.id.toString().padStart(3, '0')}
+              </p>
+              <div className="flex flex-wrap justify-center gap-1">
+                {pokemon.types.map((type: string) => (
+                  <span
+                    key={type}
+                    className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-full"
+                  >
+                    {type}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
         </div>
       )}
 
