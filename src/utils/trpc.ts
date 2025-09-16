@@ -31,7 +31,7 @@ export const createTRPCContext = async (
   // For now, return an empty context
   // TODO: Add session handling after setting up authentication properly
   return {
-    session: null as { user: { id: string; email: string; name?: string } } | null,
+    session: null as { user: { id: string; email: string; name?: string; emailVerified: boolean } } | null,
   };
 };
 

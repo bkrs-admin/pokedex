@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function RegisterPage() {
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -33,21 +32,37 @@ export default function RegisterPage() {
       return;
     }
 
+    // Check email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address (e.g., user@example.com).");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const result = await signUp.email({
         email,
-        password,
-        name,
+        password
       });
 
       if (result.error) {
-        setError("Registration failed. Please try again.");
+        console.error("Registration error:", result.error);
+        // Show more specific error message
+        if (result.error.message?.includes("email")) {
+          setError("Invalid email format. Please use a valid email address.");
+        } else if (result.error.message?.includes("password")) {
+          setError("Password requirements not met. Please try a stronger password.");
+        } else {
+          setError(`Registration failed: ${result.error.message || "Please try again."}`);
+        }
       } else {
         // Redirect to home page on successful registration
         router.push("/");
       }
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      console.error("Registration catch error:", err);
+      setError(`Registration failed: ${err instanceof Error ? err.message : "Please try again."}`);
     } finally {
       setIsLoading(false);
     }
@@ -63,22 +78,6 @@ export default function RegisterPage() {
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <label htmlFor="name" className="sr-only">
-                Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white dark:bg-gray-800 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
             <div>
               <label htmlFor="email" className="sr-only">
                 Email address
