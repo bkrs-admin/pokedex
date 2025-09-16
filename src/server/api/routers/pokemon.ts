@@ -16,12 +16,32 @@ interface PokemonDetail {
   name: string;
   sprites: {
     front_default: string | null;
+    other?: {
+      'official-artwork'?: {
+        front_default: string | null;
+      };
+    };
   };
   types: {
     type: {
       name: string;
     };
   }[];
+  abilities?: {
+    ability: {
+      name: string;
+    };
+    is_hidden: boolean;
+  }[];
+  stats?: {
+    base_stat: number;
+    stat: {
+      name: string;
+    };
+  }[];
+  height?: number;
+  weight?: number;
+  base_experience?: number;
 }
 
 export const pokemonRouter = createTRPCRouter({
@@ -143,6 +163,39 @@ export const pokemonRouter = createTRPCRouter({
         total: listData.count,
         hasNext: listData.next !== null,
         hasPrevious: listData.previous !== null,
+      };
+    }),
+
+  getByName: publicProcedure
+    .input(z.object({
+      name: z.string(),
+    }))
+    .query(async ({ input }) => {
+      const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${input.name.toLowerCase()}`);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch pokemon: ${input.name}`);
+      }
+      
+      const pokemon = await response.json() as PokemonDetail;
+      
+      return {
+        id: pokemon.id,
+        name: pokemon.name,
+        sprite: pokemon.sprites.front_default,
+        officialArtwork: pokemon.sprites.other?.['official-artwork']?.front_default,
+        types: pokemon.types.map((t) => t.type.name),
+        abilities: pokemon.abilities?.map((a) => ({
+          name: a.ability.name,
+          isHidden: a.is_hidden,
+        })) || [],
+        stats: pokemon.stats?.map((s) => ({
+          name: s.stat.name,
+          value: s.base_stat,
+        })) || [],
+        height: pokemon.height,
+        weight: pokemon.weight,
+        baseExperience: pokemon.base_experience,
       };
     }),
 });

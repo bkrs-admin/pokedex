@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { api } from "../components/providers";
 
 export default function Home() {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -119,7 +121,6 @@ export default function Home() {
               <p className="text-gray-600 dark:text-gray-300">
                 Showing {pokemonData.pokemon.length} of {pokemonData.total} Pokémon 
                 {selectedType && ` (${selectedType} type)`}
-                {debouncedSearchTerm && ` (searching for "${debouncedSearchTerm}")`}
                 {` (Page ${currentPage} of ${totalPages})`}
               </p>
             </div>
@@ -265,11 +266,12 @@ export default function Home() {
 
       {pokemonData && pokemonData.pokemon.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {pokemonData.pokemon.map((pokemon) => (
-          <div
-            key={pokemon.id}
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center"
-          >
+                    {pokemonData.pokemon.map((pokemon) => (
+            <div
+              key={pokemon.id}
+              onClick={() => router.push(`/pokemon/${pokemon.name}`)}
+              className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center cursor-pointer hover:shadow-lg hover:scale-105 transition-all duration-200"
+            >
             {pokemon.sprite && (
               <img
                 src={pokemon.sprite}
