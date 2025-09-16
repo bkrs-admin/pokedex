@@ -29,18 +29,95 @@ export const pokemonRouter = createTRPCRouter({
     .input(z.object({
       limit: z.number().min(1).max(100).default(20),
       offset: z.number().min(0).default(0),
+      type: z.string().optional(),
+      search: z.string().optional(),
     }))
     .query(async ({ input }) => {
-      // Fetch pokemon list
-      const listResponse = await fetch(
-        `https://pokeapi.co/api/v2/pokemon?limit=${input.limit}&offset=${input.offset}`
-      );
-      
-      if (!listResponse.ok) {
-        throw new Error('Failed to fetch pokemon list');
+      let listResponse;
+      let listData;
+
+      if (input.search) {
+        // Handle search query
+        const searchTerm = input.search.toLowerCase().trim();
+        
+        try {
+          // Try to fetch by exact name first
+          const exactResponse = await fetch(`https://pokeapi.co/api/v2/pokemon/${searchTerm}`);
+          
+          if (exactResponse.ok) {
+            const exactDetail = await exactResponse.json() as PokemonDetail;
+            return {
+              pokemon: [{
+                name: exactDetail.name,
+                id: exactDetail.id,
+                sprite: exactDetail.sprites.front_default,
+                types: exactDetail.types.map((t) => t.type.name),
+              }],
+              total: 1,
+              hasNext: false,
+              hasPrevious: false,
+            };
+          }
+        } catch (error) {
+          // Exact match failed, try partial match approach
+        }
+        
+        // If exact match fails, fetch a larger list and filter
+        const searchResponse = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=1000&offset=0`);
+        
+        if (!searchResponse.ok) {
+          throw new Error('Failed to fetch pokemon for search');
+        }
+        
+        const searchData = await searchResponse.json() as PokemonListResponse;
+        const filteredPokemon = searchData.results.filter((pokemon: { name: string }) => 
+          pokemon.name.toLowerCase().includes(searchTerm)
+        );
+        
+        // Apply pagination to filtered results
+        const paginatedPokemon = filteredPokemon.slice(input.offset, input.offset + input.limit);
+        
+        listData = {
+          results: paginatedPokemon,
+          count: filteredPokemon.length,
+          next: input.offset + input.limit < filteredPokemon.length ? 'has-next' : null,
+          previous: input.offset > 0 ? 'has-previous' : null,
+        };
+      } else if (input.type) {
+        // If filtering by type, fetch from type endpoint first
+        const typeResponse = await fetch(`https://pokeapi.co/api/v2/type/${input.type}`);
+        
+        if (!typeResponse.ok) {
+          throw new Error(`Failed to fetch pokemon of type: ${input.type}`);
+        }
+        
+        const typeData = await typeResponse.json();
+        const allPokemonOfType = typeData.pokemon.map((p: any) => ({
+          name: p.pokemon.name,
+          url: p.pokemon.url
+        }));
+
+        // Apply pagination to filtered results
+        const paginatedPokemon = allPokemonOfType.slice(input.offset, input.offset + input.limit);
+        
+        listData = {
+          results: paginatedPokemon,
+          count: allPokemonOfType.length,
+          next: input.offset + input.limit < allPokemonOfType.length ? 'has-next' : null,
+          previous: input.offset > 0 ? 'has-previous' : null,
+        };
+      } else {
+        // Regular pokemon list fetch
+        listResponse = await fetch(
+          `https://pokeapi.co/api/v2/pokemon?limit=${input.limit}&offset=${input.offset}`
+        );
+        
+        if (!listResponse.ok) {
+          throw new Error('Failed to fetch pokemon list');
+        }
+        
+        listData = await listResponse.json() as PokemonListResponse;
       }
-      
-      const listData = await listResponse.json() as PokemonListResponse;
       
       // Fetch details for each pokemon
       const pokemonDetails = await Promise.all(
